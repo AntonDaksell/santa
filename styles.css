@@ -1,0 +1,273 @@
+/* =========================================
+   1. LAYOUT & BASE STRUCTURE
+   ========================================= */
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* Centers vertically */
+    align-items: center;
+    /* Centers horizontally */
+    gap: 16px;
+    /* Spacing between the SVG box and buttons */
+    background-color: #f4f4f6;
+}
+
+/* =========================================
+   2. FACIAL FEATURES (DEFAULT STATES & TRANSITIONS)
+   ========================================= */
+
+/* --- Hand-drawn Squigglevision effect --- */
+.character-body {
+    filter: url(#hand-drawn);
+}
+
+/* --- Sclera, iris & pupil --- */
+.sclera {
+    fill: white;
+    transition: fill 1.2s ease;
+}
+
+.iris-and-pupil {
+    transition: transform 0.12s ease-out;
+}
+
+.iris-and-pupil.returning {
+    transition: transform 2s ease-out;
+}
+
+/* --- Eyelids --- */
+.eyelid1,
+.eyelid2 {
+    transition: transform 0.25s ease-out;
+}
+
+.eyelid1 {
+    transform: translateY(-150px);
+}
+
+.eyelid2 {
+    transform: translateY(150px);
+}
+
+/* --- Eyebrows --- */
+.eyebrows {
+    transition: transform 0.25s ease-out;
+}
+
+.eyebrows path {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.25s ease-out;
+}
+
+/* --- Mouth --- */
+.mouth {
+    d: path("M 280 445 C 280 432, 420 432, 420 445 C 420 458, 280 458, 280 445 Z");
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: d 0.35s ease-out, transform 0.35s ease-out;
+}
+
+
+/* =========================================
+   3. INTERACTION: EYE POKE
+   ========================================= */
+
+/* Poked eye: turns red and closes completely */
+.poked .sclera {
+    fill: #f5afaf;
+}
+
+.poked.closed .eyelid1 {
+    transform: translateY(-105px);
+}
+
+.poked.closed .eyelid2 {
+    transform: translateY(105px);
+}
+
+/* The other eye: squints slightly */
+.squinting .eyelid1 {
+    transform: translateY(-128px);
+}
+
+.squinting .eyelid2 {
+    transform: translateY(128px);
+}
+
+/* Eyebrows when poked (lowered and tilted inward toward the nose) */
+#left-brow.lowered {
+    transform: translateY(20px) rotate(12deg);
+}
+
+#right-brow.lowered {
+    transform: translateY(20px) rotate(-12deg);
+}
+
+/* Sympathy reaction of the other eyebrow */
+#left-brow.lowered+#right-brow:not(.lowered) {
+    transform: translateY(5px) rotate(-3deg);
+}
+
+.eyebrows:has(#right-brow.lowered) #left-brow:not(.lowered) {
+    transform: translateY(5px) rotate(3deg);
+}
+
+/* Mouth grimaces as long as either eye is closed after a poke */
+svg:has(#left-eye.closed) .mouth,
+svg:has(#right-eye.closed) .mouth {
+    d: path("M 322 445 C 335 434, 365 434, 378 445 C 365 456, 335 456, 322 445 Z");
+}
+
+
+/* =========================================
+   4. FACIAL EXPRESSIONS (SHOCKED & YAWNING)
+   ========================================= */
+
+/* --- Shocked --- */
+svg.shocked .eyelid1 {
+    transform: translateY(-210px);
+}
+
+svg.shocked .eyelid2 {
+    transform: translateY(210px);
+}
+
+svg.shocked .eyebrows {
+    transform: translateY(-28px);
+}
+
+svg.shocked .mouth {
+    d: path("M 280 445 C 280 370, 420 370, 420 445 C 420 520, 280 520, 280 445 Z");
+}
+
+/* --- Yawning --- */
+svg.yawning .eyelid1 {
+    transform: translateY(-105px);
+}
+
+svg.yawning .eyelid2 {
+    transform: translateY(105px);
+}
+
+svg.yawning .eyebrows {
+    transform: translateY(14px);
+}
+
+svg.yawning .mouth {
+    d: path("M 310 445 C 310 370, 390 370, 390 445 C 390 520, 310 520, 310 445 Z");
+}
+
+
+/* =========================================
+   5. SANTA HAT
+   ========================================= */
+
+.santa-hat {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Shocked: hat jumps up to make room for the eyebrows */
+svg.shocked .santa-hat {
+    transform: translateY(-50px);
+}
+
+/* Yawning: hat drops slightly over the forehead */
+svg.yawning .santa-hat {
+    transform: translateY(-4px) rotate(1.5deg);
+}
+
+
+/* =========================================
+   6. SANTA BEARD & MUSTACHE
+   ========================================= */
+
+.santa-beard,
+.santa-mustache {
+    transform-box: fill-box;
+    transform-origin: center top;
+    transition: transform 0.35s ease-out;
+}
+
+/* Shocked: beard is pulled down by the chin and mustache moves up */
+svg.shocked .santa-beard {
+    transform: translateY(16px) scaleY(1.06);
+}
+
+svg.shocked .santa-mustache {
+    transform: translateY(-48px) scale(1.04);
+}
+
+/* Yawning: beard follows the jaw downward */
+svg.yawning .santa-beard {
+    transform: translateY(14px) scaleY(1.05);
+}
+
+svg.yawning .santa-mustache {
+    transform: translateY(-42px);
+}
+
+/* Eye poke: mustache tenses slightly during the grimace */
+svg:has(#left-eye.closed) .santa-mustache,
+svg:has(#right-eye.closed) .santa-mustache {
+    transform: translateY(-5px) scaleX(0.92);
+}
+
+/* =========================================
+   7. POKE HINT TEXT
+   ========================================= */
+
+.poke-hint {
+    margin: 0;
+    padding: 12px 20px;
+    width: 460px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    text-align: center;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: #1e272e;
+    background-color: #ffffff;
+    border: 3px solid black;
+    border-radius: 14px;
+    box-shadow: 4px 4px 0px black;
+    user-select: none;
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.poke-hint strong {
+    color: #d63031;
+    font-weight: 800;
+}
+
+/* Håller varningsfärgen kvar så länge något öga fortfarande är rött (.poked) */
+body:has(#left-eye.poked) .poke-hint,
+body:has(#right-eye.poked) .poke-hint {
+    background-color: #ffeaa7;
+    border-color: #d63031;
+    box-shadow: 4px 4px 0px #d63031;
+}
+
+/* Skakar till precis när ett öga stängs utan att påverka textens synlighet */
+body:has(#left-eye.closed) .poke-hint,
+body:has(#right-eye.closed) .poke-hint {
+    animation: hintShake 0.35s ease-in-out;
+}
+
+@keyframes hintShake {
+    0%, 100% { transform: translateX(0); }
+    25%      { transform: translateX(-5px) rotate(-1deg); }
+    50%      { transform: translateX(5px) rotate(1deg); }
+    75%      { transform: translateX(-3px); }
+}

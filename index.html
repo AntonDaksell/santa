@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVG - test</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+
+</head>
+
+<body>
+    <p class="poke-hint">Psst... Santa's eyes are <strong>totally</strong> poke-proof. Definitely don't click them.</p>
+    <div>
+        <button onclick="showExpression('yawning', 2500)">Yawn</button>
+        <button onclick="showExpression('shocked', 2500)">Shocked</button>
+    </div>
+    <section>
+        
+        <svg width="500" height="500" viewBox="0 -65 700 765">
+
+            <defs>
+                <clipPath id="eye-shape">
+                    <circle cx="200" cy="200" r="100" />
+                </clipPath>
+
+                <radialGradient id="ball-shadow" cx="50%" cy="50%" r="50%" fx="38%" fy="35%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35" />
+                    <stop offset="65%" stop-color="#000000" stop-opacity="0" />
+                    <stop offset="100%" stop-color="#000000" stop-opacity="0.32" />
+                </radialGradient>
+
+                <!-- Shading for the red hat -->
+                <linearGradient id="hat-red-gradient" x1="20%" y1="10%" x2="85%" y2="90%">
+                    <stop offset="0%" stop-color="#ff5252" />
+                    <stop offset="45%" stop-color="#d63031" />
+                    <stop offset="100%" stop-color="#8e1313" />
+                </linearGradient>
+
+                <!-- Shading for the white brim -->
+                <linearGradient id="hat-fur-gradient" x1="50%" y1="0%" x2="50%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="70%" stop-color="#f1f3f5" />
+                    <stop offset="100%" stop-color="#cfd6de" />
+                </linearGradient>
+
+                <!-- Shading for the pom-pom -->
+                <radialGradient id="hat-pompom-gradient" cx="38%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="70%" stop-color="#eef1f5" />
+                    <stop offset="100%" stop-color="#c8d0d9" />
+                </radialGradient>
+
+                <!-- Shading for the Santa beard -->
+                <linearGradient id="beard-gradient" x1="50%" y1="0%" x2="50%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="65%" stop-color="#f1f3f5" />
+                    <stop offset="100%" stop-color="#c8d0d9" />
+                </linearGradient>
+            </defs>
+
+            <g class="character-body">
+
+                <!-- HEAD SHAPE -->
+                <rect x="155" y="135" width="390" height="430" rx="180" fill="#f3c69f" stroke="black"
+                    stroke-width="5" />
+
+                <!-- MOUTH (replaces <ellipse class="mouth">) -->
+                <path class="mouth" fill="#6b1d2f" stroke="black" stroke-width="5" stroke-linejoin="round" />
+
+                <!-- EYEBROWS -->
+                <g class="eyebrows">
+                    <path id="left-brow" d="M 235 215 Q 280 205, 325 215" fill="none" stroke="#4a2e16"
+                        stroke-width="10" stroke-linecap="round" />
+                    <path id="right-brow" d="M 378 215 Q 423 205, 468 215" fill="none" stroke="#4a2e16"
+                        stroke-width="10" stroke-linecap="round" />
+                </g>
+
+                <!-- EYES (directly in the SVG tree instead of via <use>) -->
+                <g transform="translate(170, 185) scale(0.55)">
+                    <!-- LEFT EYE -->
+                    <g id="left-eye" style="cursor: pointer;">
+                        <g clip-path="url(#eye-shape)">
+                            <circle class="sclera" cx="200" cy="200" r="100" fill="white" stroke="black"
+                                stroke-width="5"></circle>
+                            <g class="iris-and-pupil">
+                                <line x1="200" x2="200" y1="400" y2="0" stroke="red"></line>
+                                <line x1="0" x2="400" y1="200" y2="200" stroke="red"></line>
+                                <line x1="100" x2="300" y1="300" y2="100" stroke="red"></line>
+                                <line x1="100" x2="300" y1="100" y2="300" stroke="red"></line>
+
+                                <circle cx="200" cy="200" r="50" fill="lightblue" stroke="black"></circle>
+                                <line x1="200" x2="200" y1="150" y2="250" stroke="cyan"></line>
+                                <line x1="150" x2="250" y1="200" y2="200" stroke="cyan"></line>
+                                <line x1="165" x2="235" y1="235" y2="165" stroke="cyan"></line>
+                                <line x1="165" x2="235" y1="165" y2="235" stroke="cyan"></line>
+
+                                <circle cx="200" cy="200" r="25" fill="black"></circle>
+                                <circle cx="205" cy="197" r="7" fill="white"></circle>
+                                <circle cx="197" cy="190" r="3" fill="white"></circle>
+                            </g>
+                            <circle cx="200" cy="200" r="100" fill="none" stroke="rgba(0, 0, 0, 0.15)"
+                                stroke-width="20" />
+                            <circle cx="200" cy="200" r="100" fill="none" stroke="rgba(0, 0, 0, 0.15)"
+                                stroke-width="20" />
+                            <circle cx="200" cy="200" r="100" fill="url(#ball-shadow)" />
+                            <rect class="eyelid1" x="95" y="95" width="210" height="210" fill="#f3c69f"
+                                stroke="#5c3a21" stroke-width="2" />
+                            <rect class="eyelid2" x="95" y="95" width="210" height="210" fill="#f3c69f"
+                                stroke="#5c3a21" stroke-width="2" />
+                        </g>
+                        <circle cx="200" cy="200" r="100" fill="none" stroke="black" stroke-width="5" />
+                    </g>
+
+                    <!-- RIGHT EYE (shifted 260px to the right) -->
+                    <g id="right-eye" transform="translate(260, 0)" style="cursor: pointer;">
+                        <g clip-path="url(#eye-shape)">
+                            <circle class="sclera" cx="200" cy="200" r="100" fill="white" stroke="black"
+                                stroke-width="5"></circle>
+                            <g class="iris-and-pupil">
+                                <line x1="200" x2="200" y1="400" y2="0" stroke="red"></line>
+                                <line x1="0" x2="400" y1="200" y2="200" stroke="red"></line>
+                                <line x1="100" x2="300" y1="300" y2="100" stroke="red"></line>
+                                <line x1="100" x2="300" y1="100" y2="300" stroke="red"></line>
+
+                                <circle cx="200" cy="200" r="50" fill="lightblue" stroke="black"></circle>
+                                <line x1="200" x2="200" y1="150" y2="250" stroke="cyan"></line>
+                                <line x1="150" x2="250" y1="200" y2="200" stroke="cyan"></line>
+                                <line x1="165" x2="235" y1="235" y2="165" stroke="cyan"></line>
+                                <line x1="165" x2="235" y1="165" y2="235" stroke="cyan"></line>
+
+                                <circle cx="200" cy="200" r="25" fill="black"></circle>
+                                <circle cx="205" cy="197" r="7" fill="white"></circle>
+                                <circle cx="197" cy="190" r="3" fill="white"></circle>
+                            </g>
+                            <circle cx="200" cy="200" r="100" fill="none" stroke="rgba(0, 0, 0, 0.15)"
+                                stroke-width="20" />
+                            <circle cx="200" cy="200" r="100" fill="none" stroke="rgba(0, 0, 0, 0.15)"
+                                stroke-width="20" />
+                            <circle cx="200" cy="200" r="100" fill="url(#ball-shadow)" />
+                            <rect class="eyelid1" x="95" y="95" width="210" height="210" fill="#f3c69f"
+                                stroke="#5c3a21" stroke-width="2" />
+                            <rect class="eyelid2" x="95" y="95" width="210" height="210" fill="#f3c69f"
+                                stroke="#5c3a21" stroke-width="2" />
+                        </g>
+                        <circle cx="200" cy="200" r="100" fill="none" stroke="black" stroke-width="5" />
+                    </g>
+                </g>
+
+                <!-- SANTA HAT (clean shape with soft fabric folds without sharp black lines) -->
+                <g class="santa-hat" transform="translate(0, -26)">
+
+                    <!-- 1. Main body of the red hat (smooth and continuous) -->
+                    <path d="M 164 185 
+                            C 172 15, 395 -25, 495 55 
+                            C 545 95, 565 180, 558 250 
+                            C 535 245, 505 225, 482 195 
+                            C 390 175, 250 170, 164 185 Z" fill="url(#hat-red-gradient)" stroke="black"
+                        stroke-width="5" stroke-linejoin="round" />
+
+                    <!-- 3. Subtle shading & highlight on the fabric -->
+                    <path d="M 425 142 C 455 154, 478 172, 495 192" fill="none" stroke="#6b0c0c" stroke-width="5"
+                        stroke-linecap="round" opacity="0.4" />
+                    <path d="M 215 128 C 255 32, 375 8, 455 48" fill="none" stroke="#ff8a80" stroke-width="6"
+                        stroke-linecap="round" opacity="0.65" />
+
+                    <!-- 5. Fluffy, puffy fur brim hugging the head -->
+                    <path d="M 148 188
+                            C 142 172, 162 158, 185 162
+                            C 202 150, 235 148, 258 156
+                            C 285 146, 325 145, 350 154
+                            C 375 145, 415 146, 442 156
+                            C 465 148, 498 150, 515 162
+                            C 538 158, 558 172, 552 188
+                            C 562 204, 545 222, 520 216
+                            C 498 224, 465 222, 442 214
+                            C 415 222, 375 222, 350 215
+                            C 325 222, 285 222, 258 214
+                            C 235 222, 202 224, 180 216
+                            C 155 222, 138 204, 148 188 Z" fill="url(#hat-fur-gradient)" stroke="black"
+                        stroke-width="5" stroke-linejoin="round" />
+
+                    <!-- 6. Subtle fur texture inside the brim -->
+                    <path d="M 225 182 Q 242 174, 260 182 M 332 178 Q 350 170, 368 178 M 440 182 Q 458 174, 475 182"
+                        fill="none" stroke="#cfd6de" stroke-width="3.5" stroke-linecap="round" />
+
+                    <!-- 7. Fluffy cloud-shaped pom-pom at the tip -->
+                    <g class="hat-pompom">
+                        <path d="M 526 244
+                                C 518 228, 535 214, 550 220
+                                C 564 212, 582 224, 578 240
+                                C 590 252, 582 272, 566 272
+                                C 558 286, 536 286, 530 272
+                                C 514 272, 510 252, 526 244 Z" fill="url(#hat-pompom-gradient)" stroke="black"
+                            stroke-width="5" stroke-linejoin="round" />
+                    </g>
+
+                </g>
+
+                <!-- SANTA BEARD (behind the mouth) -->
+                <g class="santa-beard">
+
+                    <!-- Fluffy cloud-shaped beard hugging the jaw and chin -->
+                    <path d="M 152 365
+                   C 138 385, 142 422, 158 442
+                   C 146 472, 162 512, 192 528
+                   C 198 564, 238 594, 276 592
+                   C 302 622, 342 628, 350 626
+                   C 358 628, 398 622, 424 592
+                   C 462 594, 502 564, 508 528
+                   C 538 512, 554 472, 542 442
+                   C 558 422, 562 385, 548 365
+                   C 535 395, 495 415, 435 418
+                   C 395 420, 305 420, 265 418
+                   C 205 415, 165 395, 152 365 Z" fill="url(#beard-gradient)" stroke="black" stroke-width="5"
+                        stroke-linejoin="round" />
+
+                    <!-- Subtle beard waves for depth and texture -->
+                    <path d="M 225 512 Q 252 528, 280 512
+                   M 420 512 Q 448 528, 475 512
+                   M 310 562 Q 350 580, 390 562" fill="none" stroke="#cfd6de" stroke-width="4"
+                        stroke-linecap="round" />
+                </g>
+
+                <!-- MOUTH (layered above the beard but beneath the mustache) -->
+                <path class="mouth" fill="#6b1d2f" stroke="black" stroke-width="5" stroke-linejoin="round" />
+
+                <!-- MUSTACHE (overlaps the upper edge of the mouth) -->
+                <g class="santa-mustache">
+                    <!-- Left half of the mustache -->
+                    <path d="M 350 422
+                   C 325 405, 268 408, 248 434
+                   C 242 444, 252 454, 266 448
+                   C 295 436, 330 434, 350 434 Z" fill="url(#hat-fur-gradient)" stroke="black" stroke-width="4.5"
+                        stroke-linejoin="round" />
+                    <!-- Right half of the mustache -->
+                    <path d="M 350 422
+                   C 375 405, 432 408, 452 434
+                   C 458 444, 448 454, 434 448
+                   C 405 436, 370 434, 350 434 Z" fill="url(#hat-fur-gradient)" stroke="black" stroke-width="4.5"
+                        stroke-linejoin="round" />
+                </g>
+            </g>
+        </svg>
+        
+    </section>
+
+</body>
+
+</html>
