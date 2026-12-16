@@ -29,11 +29,6 @@ svg {
 2. FACIAL FEATURES (DEFAULT STATES & TRANSITIONS)
    ========================================= */
 
-/* --- Hand-drawn Squigglevision effect --- */
-.character-body {
-    filter: url(#hand-drawn);
-}
-
 /* --- Sclera, iris & pupil --- */
 .sclera {
     fill: white;
@@ -70,6 +65,12 @@ svg {
 }
 
 .eyebrows path {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.25s ease-out;
+}
+
+.character-body{
     transform-box: fill-box;
     transform-origin: center;
     transition: transform 0.25s ease-out;
@@ -136,6 +137,10 @@ svg.shocked .eyebrows {
     transform: translateY(-28px);
 }
 
+svg.shocked .character-body{
+    transform: scale(1.07);
+}
+
 /* --- Yawning --- */
 svg.yawning .eyelid1 {
     transform: translateY(-105px);
@@ -147,6 +152,10 @@ svg.yawning .eyelid2 {
 
 svg.yawning .eyebrows {
     transform: translateY(14px);
+}
+
+svg.yawning .character-body{
+    transform: rotate(5deg);
 }
 
 /* =========================================
@@ -283,4 +292,40 @@ body:has(#right-eye.closed) .poke-hint {
     75% {
         transform: translateX(-3px);
     }
+}
+
+/* =========================================
+8. BUTTONS (COMIC STYLE)
+   ========================================= */
+
+.controls {
+    display: flex;
+    gap: 14px;
+}
+
+button {
+    padding: 12px 24px;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #1e272e;
+    background-color: #ffffff;
+    border: 3px solid black;
+    border-radius: 14px;
+    box-shadow: 4px 4px 0px black;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+button:hover {
+    background-color: #ffeaa7;
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0px black;
+}
+
+button:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0px black;
 }

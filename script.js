@@ -203,7 +203,7 @@ function updateGaze(clientX, clientY) {
         const deltaY = clientY - eyeCenterY;
 
         const angle = Math.atan2(deltaY, deltaX);
-        const distance = Math.min(maxDistance, Math.hypot(deltaX, deltaY) * 0.25);
+        const distance = Math.min(maxDistance, Math.hypot(deltaX, deltaY) * .25);
 
         const moveX = Math.cos(angle) * distance;
         const moveY = Math.sin(angle) * distance;
