@@ -1,4 +1,5 @@
 const svg = document.querySelector('svg');
+const characterBody = document.querySelector('.character-body');
 let timer;
 
 svg.classList.add('hand-drawn');
@@ -18,6 +19,29 @@ const PATHS = {
 };
 
 const morphAnimations = new WeakMap();
+
+let shakeAnim = null;
+
+function triggerShake() {
+    if (!characterBody) return;
+    if (shakeAnim) {
+        shakeAnim.cancel(); // Avbryter pågående skakning direkt vid spam-klick
+    }
+
+    shakeAnim = characterBody.animate([
+        { transform: 'rotate(0deg)' },
+        { transform: 'rotate(-3deg)' },
+        { transform: 'rotate(3deg)' },
+        { transform: 'rotate(-3deg)' },
+        { transform: 'rotate(3deg)' },
+        { transform: 'rotate(-2deg)' },
+        { transform: 'rotate(2deg)' },
+        { transform: 'rotate(0deg)' }
+    ], {
+        duration: 600,
+        easing: 'ease-in-out'
+    });
+}
 
 function morphPath(element, targetPath, duration = 350) {
     if (!element) return;
@@ -106,7 +130,11 @@ const timers = {
 };
 
 function pokeEye(clickedEye, otherEye, clickedBrow, otherBrow, clickedKey, otherKey) {
+    if (svg.classList.contains('yawning') || svg.classList.contains('shocked')) {
+        return;
+    }
     stopIdleGaze();
+    triggerShake();
     clearTimeout(timers[clickedKey].open);
     clearTimeout(timers[clickedKey].white);
     clickedEye.classList.remove('squinting');

@@ -158,6 +158,13 @@ svg.yawning .character-body{
     transform: rotate(5deg);
 }
 
+svg.yawning #left-eye,
+svg.yawning #right-eye,
+svg.shocked #left-eye,
+svg.shocked #right-eye {
+    pointer-events: none;
+}
+
 /* =========================================
 5. SANTA HAT
    ========================================= */
