@@ -1,5 +1,5 @@
 /* =========================================
-   1. LAYOUT & BASE STRUCTURE
+1. LAYOUT & BASE STRUCTURE
    ========================================= */
 
 body {
@@ -16,8 +16,14 @@ body {
     background-color: #f4f4f6;
 }
 
+svg {
+    max-width: 92vw;
+    height: auto;
+    touch-action: manipulation;
+}
+
 /* =========================================
-   2. FACIAL FEATURES (DEFAULT STATES & TRANSITIONS)
+2. FACIAL FEATURES (DEFAULT STATES & TRANSITIONS)
    ========================================= */
 
 /* --- Hand-drawn Squigglevision effect --- */
@@ -55,6 +61,8 @@ body {
 
 /* --- Eyebrows --- */
 .eyebrows {
+    transform-box: fill-box;
+    transform-origin: center;
     transition: transform 0.25s ease-out;
 }
 
@@ -64,17 +72,8 @@ body {
     transition: transform 0.25s ease-out;
 }
 
-/* --- Mouth --- */
-.mouth {
-    d: path("M 280 445 C 280 432, 420 432, 420 445 C 420 458, 280 458, 280 445 Z");
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: d 0.35s ease-out, transform 0.35s ease-out;
-}
-
-
 /* =========================================
-   3. INTERACTION: EYE POKE
+3. INTERACTION: EYE POKE
    ========================================= */
 
 /* Poked eye: turns red and closes completely */
@@ -117,15 +116,8 @@ body {
     transform: translateY(5px) rotate(3deg);
 }
 
-/* Mouth grimaces as long as either eye is closed after a poke */
-svg:has(#left-eye.closed) .mouth,
-svg:has(#right-eye.closed) .mouth {
-    d: path("M 322 445 C 335 434, 365 434, 378 445 C 365 456, 335 456, 322 445 Z");
-}
-
-
 /* =========================================
-   4. FACIAL EXPRESSIONS (SHOCKED & YAWNING)
+4. FACIAL EXPRESSIONS (SHOCKED & YAWNING)
    ========================================= */
 
 /* --- Shocked --- */
@@ -141,10 +133,6 @@ svg.shocked .eyebrows {
     transform: translateY(-28px);
 }
 
-svg.shocked .mouth {
-    d: path("M 280 445 C 280 370, 420 370, 420 445 C 420 520, 280 520, 280 445 Z");
-}
-
 /* --- Yawning --- */
 svg.yawning .eyelid1 {
     transform: translateY(-105px);
@@ -158,34 +146,42 @@ svg.yawning .eyebrows {
     transform: translateY(14px);
 }
 
-svg.yawning .mouth {
-    d: path("M 310 445 C 310 370, 390 370, 390 445 C 390 520, 310 520, 310 445 Z");
-}
-
-
 /* =========================================
-   5. SANTA HAT
+5. SANTA HAT
    ========================================= */
 
 .santa-hat {
     transform-box: fill-box;
     transform-origin: center bottom;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Shocked: hat jumps up to make room for the eyebrows */
+.hat-pompom {
+    transform-box: fill-box;
+    transform-origin: top left;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Shocked: hat jumps up and tilts slightly back */
 svg.shocked .santa-hat {
-    transform: translateY(-50px);
+    transform: translateY(-48px) rotate(-2deg);
 }
 
-/* Yawning: hat drops slightly over the forehead */
+svg.shocked .hat-pompom {
+    transform: translateY(-10px) rotate(-14deg);
+}
+
+/* Yawning: hat drops slightly forward over the forehead */
 svg.yawning .santa-hat {
-    transform: translateY(-4px) rotate(1.5deg);
+    transform: translateY(-6px) rotate(2deg);
 }
 
+svg.yawning .hat-pompom {
+    transform: translateY(6px) rotate(8deg);
+}
 
 /* =========================================
-   6. SANTA BEARD & MUSTACHE
+6. SANTA BEARD & MUSTACHE
    ========================================= */
 
 .santa-beard,
@@ -220,13 +216,13 @@ svg:has(#right-eye.closed) .santa-mustache {
 }
 
 /* =========================================
-   7. POKE HINT TEXT
+7. POKE HINT TEXT
    ========================================= */
 
 .poke-hint {
     margin: 0;
-    padding: 12px 20px;
-    width: 460px;
+    padding: 12px 16px;
+    width: min(460px, 90vw);
     min-height: 44px;
     display: flex;
     align-items: center;
@@ -235,7 +231,7 @@ svg:has(#right-eye.closed) .santa-mustache {
     flex-wrap: wrap;
     text-align: center;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    font-size: 0.95rem;
+    font-size: clamp(0.85rem, 3.5vw, 0.95rem);
     line-height: 1.4;
     color: #1e272e;
     background-color: #ffffff;
@@ -282,26 +278,5 @@ body:has(#right-eye.closed) .poke-hint {
 
     75% {
         transform: translateX(-3px);
-    }
-}
-
-
-/* =========================================
-   8. MOBILE FALLBACK FOR MOUTH
-   ========================================= */
-
-@supports not (d: path("M 0 0")) {
-
-    svg:has(#left-eye.closed) .mouth,
-    svg:has(#right-eye.closed) .mouth {
-        transform: scale(0.45, 0.85);
-    }
-
-    svg.shocked .mouth {
-        transform: scale(0.95, 2.8);
-    }
-
-    svg.yawning .mouth {
-        transform: scale(0.6, 2.8);
     }
 }
