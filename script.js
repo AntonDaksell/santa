@@ -1,14 +1,12 @@
 const svg = document.querySelector('svg');
 let timer;
 
-// Enable hand-drawn style on the entire SVG
 svg.classList.add('hand-drawn');
 
 // =========================================
 // CROSS-BROWSER SVG PATH MORPHING (Safari + Chrome)
 // =========================================
 const mouthEl = document.querySelector('.mouth');
-const hatBodyEl = document.querySelector('.hat-body');
 
 const PATHS = {
     mouth: {
@@ -16,11 +14,6 @@ const PATHS = {
         grimace: "M 322 445 C 335 434, 365 434, 378 445 C 365 456, 335 456, 322 445 Z",
         shocked: "M 280 445 C 280 370, 420 370, 420 445 C 420 520, 280 520, 280 445 Z",
         yawning: "M 310 445 C 310 370, 390 370, 390 445 C 390 520, 310 520, 310 445 Z"
-    },
-    hat: {
-        normal:  "M 164 185 C 172 15, 395 -25, 495 55 C 545 95, 565 180, 558 250 C 535 245, 505 225, 482 195 C 390 175, 250 170, 164 185 Z",
-        shocked: "M 164 185 C 155 -20, 385 -65, 495 15 C 555 55, 580 135, 575 205 C 548 205, 512 195, 482 195 C 390 175, 250 170, 164 185 Z",
-        yawning: "M 164 185 C 185 35, 405 -5, 495 75 C 540 115, 558 195, 550 265 C 528 258, 502 235, 482 195 C 390 175, 250 170, 164 185 Z"
     }
 };
 
@@ -48,7 +41,6 @@ function morphPath(element, targetPath, duration = 350) {
     function step(now) {
         const elapsed = now - startTime;
         const t = Math.min(1, elapsed / duration);
-        // Ease-out cubic
         const ease = 1 - Math.pow(1 - t, 3);
 
         let result = templateParts[0];
@@ -78,16 +70,15 @@ const pokeHint = document.querySelector('.poke-hint');
 
 function showExpression(expression, duration) {
     clearTimeout(timer);
+    stopIdleGaze();
 
     svg.classList.remove('yawning', 'shocked');
     if (expression) {
         svg.classList.add(expression);
     }
 
-    // Morph mouth smoothly on both desktop and mobile
     morphPath(mouthEl, PATHS.mouth[expression] || PATHS.mouth.normal, 350);
 
-    // Center gaze immediately if the expression is 'shocked'
     if (expression === 'shocked') {
         eyes.forEach(eye => {
             eye.iris.classList.remove('returning');
@@ -99,13 +90,13 @@ function showExpression(expression, duration) {
         svg.classList.remove(expression);
         const isEyeClosed = leftEye.classList.contains('closed') || rightEye.classList.contains('closed');
         morphPath(mouthEl, isEyeClosed ? PATHS.mouth.grimace : PATHS.mouth.normal, 350);
+        scheduleIdleGaze();
     }, duration);
 }
 
 // =========================================
 // EYE POKE INTERACTION
 // =========================================
-const defaultHint = "Psst... Santa's eyes are <strong>totally</strong> poke-proof. Definitely don't click them.";
 const pokedHint = '<strong>WHAT ARE YOU DOING?!</strong> I TOLD YOU NOT TO POKE HIM!';
 const bothEyesHint = '<strong>BOTH EYES?!</strong> ARE YOU OUT OF YOUR MIND?!';
 
@@ -115,19 +106,17 @@ const timers = {
 };
 
 function pokeEye(clickedEye, otherEye, clickedBrow, otherBrow, clickedKey, otherKey) {
-    // 1. Reset timers for the clicked eye
+    stopIdleGaze();
     clearTimeout(timers[clickedKey].open);
     clearTimeout(timers[clickedKey].white);
     clickedEye.classList.remove('squinting');
 
-    // 2. Turn the clicked eye red, close it completely, lower the eyebrow, and grimace
     clickedEye.classList.add('poked', 'closed');
     clickedBrow.classList.add('lowered');
     if (!svg.classList.contains('shocked') && !svg.classList.contains('yawning')) {
         morphPath(mouthEl, PATHS.mouth.grimace, 200);
     }
 
-    // 3. Check if the other eye is already CLOSED (both clicked quickly in a row)
     if (otherEye.classList.contains('closed')) {
         pokeHint.innerHTML = bothEyesHint;
         clearTimeout(timers[otherKey].open);
@@ -147,14 +136,12 @@ function pokeEye(clickedEye, otherEye, clickedBrow, otherBrow, clickedKey, other
         }, 1200);
 
     } else {
-        // Keep the "BOTH EYES?!" text if it has already been triggered
         if (pokeHint.innerHTML !== bothEyesHint) {
             pokeHint.innerHTML = pokedHint;
         }
         otherEye.classList.add('squinting');
     }
 
-    // 4. Schedule eye opening (and raising the brow) as well as fading back to white
     timers[clickedKey].open = setTimeout(() => {
         clickedEye.classList.remove('closed');
         clickedBrow.classList.remove('lowered');
@@ -163,6 +150,8 @@ function pokeEye(clickedEye, otherEye, clickedBrow, otherBrow, clickedKey, other
         if (!otherEye.classList.contains('closed') && !svg.classList.contains('shocked') && !svg.classList.contains('yawning')) {
             morphPath(mouthEl, PATHS.mouth.normal, 300);
         }
+
+        scheduleIdleGaze();
 
         timers[clickedKey].white = setTimeout(() => {
             clickedEye.classList.remove('poked');
@@ -174,7 +163,7 @@ leftEye.addEventListener('click', () => pokeEye(leftEye, rightEye, leftBrow, rig
 rightEye.addEventListener('click', () => pokeEye(rightEye, leftEye, rightBrow, leftBrow, 'right', 'left'));
 
 // =========================================
-// GAZE TRACKING (Mouse & Touch)
+// GAZE TRACKING (Mouse, Touch & Idle)
 // =========================================
 const eyes = [
     {
@@ -188,8 +177,13 @@ const eyes = [
 ];
 
 const maxDistance = 40;
+let idleStartTimer = null;
+let idleMoveTimer = null;
 
 function updateGaze(clientX, clientY) {
+    stopIdleGaze();
+    scheduleIdleGaze();
+
     if (svg.classList.contains('shocked')) {
         eyes.forEach(eye => {
             eye.iris.classList.remove('returning');
@@ -223,14 +217,74 @@ function resetGaze() {
         eye.iris.classList.add('returning');
         eye.iris.style.transform = 'translate(0px, 0px)';
     });
+    scheduleIdleGaze();
 }
 
+// =========================================
+// IDLE GAZE (När skärmen är orörd)
+// =========================================
+function stopIdleGaze() {
+    clearTimeout(idleStartTimer);
+    clearTimeout(idleMoveTimer);
+}
+
+function scheduleIdleGaze(delay = 2500) {
+    clearTimeout(idleStartTimer);
+    idleStartTimer = setTimeout(runIdleLook, delay);
+}
+
+function runIdleLook() {
+    // Vänta om tomten gäspar, är chockad eller blundar
+    if (
+        svg.classList.contains('shocked') ||
+        svg.classList.contains('yawning') ||
+        leftEye.classList.contains('closed') ||
+        rightEye.classList.contains('closed')
+    ) {
+        scheduleIdleGaze(1500);
+        return;
+    }
+
+    // 35 % chans att han bara tittar rakt fram igen, annars väljer han en slumpmässig punkt
+    const lookCenter = Math.random() < .2;
+    let moveX = 0;
+    let moveY = 0;
+
+    if (!lookCenter) {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 14 + Math.random() * 22; // Lagom nyfiken blick (14-36 px)
+        moveX = Math.cos(angle) * distance;
+        moveY = Math.sin(angle) * distance;
+    }
+
+    // Använd 'returning'-klassen för en mjuk, naturlig ögonrörelse
+    eyes.forEach(eye => {
+        eye.iris.classList.add('returning');
+        eye.iris.style.transform = `translate(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px)`;
+    });
+
+    // Håll blicken i 1,2 till 2,8 sekunder innan nästa rörelse
+    const nextPause = 1200 + Math.random() * 1600;
+    idleMoveTimer = setTimeout(runIdleLook, nextPause);
+}
+
+// Starta idle-schemat direkt när sidan laddas
+scheduleIdleGaze(1500);
+
+// Lyssna på både mus och pekskärm
 window.addEventListener('mousemove', (event) => updateGaze(event.clientX, event.clientY));
 document.addEventListener('mouseleave', resetGaze);
+
+window.addEventListener('touchstart', (event) => {
+    if (event.touches.length > 0) {
+        updateGaze(event.touches[0].clientX, event.touches[0].clientY);
+    }
+}, { passive: true });
 
 window.addEventListener('touchmove', (event) => {
     if (event.touches.length > 0) {
         updateGaze(event.touches[0].clientX, event.touches[0].clientY);
     }
 }, { passive: true });
+
 window.addEventListener('touchend', resetGaze);
