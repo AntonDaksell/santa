@@ -266,8 +266,42 @@ body:has(#right-eye.closed) .poke-hint {
 }
 
 @keyframes hintShake {
-    0%, 100% { transform: translateX(0); }
-    25%      { transform: translateX(-5px) rotate(-1deg); }
-    50%      { transform: translateX(5px) rotate(1deg); }
-    75%      { transform: translateX(-3px); }
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-5px) rotate(-1deg);
+    }
+
+    50% {
+        transform: translateX(5px) rotate(1deg);
+    }
+
+    75% {
+        transform: translateX(-3px);
+    }
+}
+
+
+/* =========================================
+   8. MOBILE FALLBACK FOR MOUTH
+   ========================================= */
+
+@supports not (d: path("M 0 0")) {
+
+    svg:has(#left-eye.closed) .mouth,
+    svg:has(#right-eye.closed) .mouth {
+        transform: scale(0.45, 0.85);
+    }
+
+    svg.shocked .mouth {
+        transform: scale(0.95, 2.8);
+    }
+
+    svg.yawning .mouth {
+        transform: scale(0.6, 2.8);
+    }
 }
